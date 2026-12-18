@@ -1,0 +1,270 @@
+/* P2 视觉规格对齐（030 §1.5 / §3.5 / §4.7）+ 效果图《样式-1/2》还原。
+   规格：基准 12px / 悬停 13px / 当前 14px；字重 var(--font-weight-medium)。
+   颜色/边框/背景/字重一律用宿主真实主题变量（K-16 / NFR-3 / A3.4）；
+   字号按需求用 px 显式值（主题仅单一字号档位）。
+   展开动画 150ms 仅在 prefers-reduced-motion: no-preference 下启用（NFR-4）。 */
+
+/* ---------- 根容器 ---------- */
+.rail-root {
+  position: fixed;
+  top: 50%;
+  right: 2px;
+  transform: translateY(-50%);
+  z-index: 2147483000;
+}
+
+/* row（非 reverse）：TurnList 在左展开，DashRail 在右贴缘；面板自右向左展开 */
+.rail-overlay {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  outline: none;
+}
+
+/* ---------- 收起态横杠（T2.3 / 效果图1） ----------
+   宽 16px 竖条；横杠 12px×2px 圆角浅灰，右对齐；当前 22px×3px 强调色。
+   高度由 DashRail 按轮次数写入 --rail-dash-height（固定行距 + 上下留白），
+   轮次多时由 70vh / 620px 上限截断，回到等比分布，避免轮次少时横杠被拉得过疏。 */
+.rail-dash-rail {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: min(var(--rail-dash-height, 620px), 70vh, 620px);
+  border-radius: 8px;
+  background: var(--v2-background-bg-layer-01);
+  border: 1px solid var(--v2-background-bg-deep);
+}
+
+.rail-dash {
+  position: absolute;
+  right: 2px;
+  width: 12px;
+  height: 2px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: var(--text-weak);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.rail-dash:hover {
+  background: var(--v2-icon-icon-accent);
+}
+
+.rail-dash.current {
+  width: 22px;
+  height: 3px;
+  background: var(--v2-icon-icon-accent);
+}
+
+/* ---------- 展开态面板（T3.4 / 效果图2） ----------
+   DOM 常驻，收起时 width:0/opacity:0；展开时 width:260px/opacity:1。
+   150ms width+opacity 过渡见文件末尾 no-preference 媒体查询。 */
+.rail-turn-list {
+  flex: none;
+  width: 0;
+  min-width: 0;
+  opacity: 0;
+  max-height: min(70vh, 620px);
+  overflow: hidden;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--v2-background-bg-layer-01);
+  border: 1px solid var(--v2-background-bg-deep);
+  color: var(--text-weak);
+  box-shadow: 0 4px 18px var(--v2-background-bg-deep);
+  backdrop-filter: blur(8px);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.rail-overlay[data-expanded="true"] .rail-turn-list {
+  width: 260px;
+  opacity: 1;
+  overflow: auto;
+  pointer-events: auto;
+}
+
+/* 展开时收起横杠列宽度归零并淡出，使面板贴右缘、横杠列与收起态对齐 */
+.rail-overlay[data-expanded="true"] .rail-dash-rail {
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rail-search {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--v2-background-bg-deep);
+  border-radius: 4px;
+  background: var(--v2-background-bg-base);
+  color: var(--text-weak);
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.rail-turn-items {
+  display: flex;
+  flex-direction: column;
+  max-height: min(62vh, 560px);
+  overflow-y: auto;
+}
+
+/* 基准条目 12px 常规；文字右对齐（效果图2：短摘要靠右、紧贴右端横杠） */
+.rail-turn {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-weak);
+  font-size: 12px;
+  text-align: right;
+  cursor: pointer;
+}
+
+.rail-turn-label {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+
+.rail-turn-dash {
+  flex: none;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text-weak);
+}
+
+/* ---------- T3.3 悬停条目（FR-5 / 效果图2第2条） ----------
+   13px（大一号）+ 加粗 + 强调色；右端横杠同步加长加黑。 */
+.rail-turn:hover {
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+  color: var(--v2-icon-icon-accent);
+  background: color-mix(in srgb, var(--v2-icon-icon-accent) 28%, transparent);
+}
+
+.rail-turn:hover .rail-turn-dash {
+  width: 22px;
+  height: 3px;
+  background: var(--v2-icon-icon-accent);
+}
+
+/* ---------- 210 悬停详情弹出层：左上角由 JS 定位（列表横坐标/鼠标纵坐标），不接收鼠标事件 ---------- */
+.rail-tip {
+  position: absolute;
+  z-index: 1;
+  width: 260px;
+  max-height: 160px;
+  overflow: hidden;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--v2-background-bg-layer-01);
+  border: 1px solid var(--v2-background-bg-deep);
+  color: #000;
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: 0 4px 18px var(--v2-background-bg-deep);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.rail-tip-text {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- T3.2 当前条目（FR-4 / 效果图2第5条 + 效果图1底部） ----------
+   14px（大两号）+ 加粗 + 强调色；横杠 22px×3px 强调色。 */
+.rail-turn.current {
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  color: var(--v2-icon-icon-accent);
+}
+
+.rail-turn.current .rail-turn-dash {
+  width: 22px;
+  height: 3px;
+  background: var(--v2-icon-icon-accent);
+}
+
+/* 当前项优先级高于悬停：当前项被悬停时保持 14px（大两号） */
+.rail-turn.current:hover {
+  font-size: 14px;
+}
+
+/* ---------- 气泡闪烁（T1.7 / T2.6） ---------- */
+.rail-flash {
+  outline: 2px solid var(--v2-icon-icon-accent);
+  outline-offset: 1px;
+}
+
+/* ---------- 150ms 动画（NFR-4）：仅 no-preference 下启用 ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .rail-turn-list {
+    transition: width 150ms ease, opacity 150ms ease;
+  }
+  .rail-dash-rail {
+    transition: width 150ms ease, opacity 150ms ease, height 150ms ease;
+  }
+  .rail-dash,
+  .rail-turn-dash {
+    transition: width 150ms ease, background 150ms ease;
+  }
+}
+
+/* ---------- T4.5 错误态提示条（NFR-5） ---------- */
+.rail-error {
+  position: absolute;
+  bottom: 8px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--v2-background-bg-layer-01);
+  border: 1px solid var(--v2-background-bg-deep);
+  color: var(--text-weak);
+  font-size: 12px;
+  box-shadow: 0 4px 18px var(--v2-background-bg-deep);
+}
+
+.rail-error-msg {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rail-error-retry,
+.rail-error-close {
+  flex: none;
+  padding: 2px 6px;
+  border: 1px solid var(--v2-background-bg-deep);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--v2-icon-icon-accent);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.rail-error-retry:hover,
+.rail-error-close:hover {
+  background: var(--v2-background-bg-deep);
+}

@@ -1,0 +1,32 @@
+{
+  "en": {
+    "rail.title": "Session Rail",
+    "command.toggle": "Toggle Session Rail",
+    "command.description": "Show or hide the session turns rail on the right edge",
+    "command.keywords": "rail turns timeline navigate minimap",
+    "command.pin": "Pin Turns Panel",
+    "command.pin.description": "Keep the turns panel expanded",
+    "search.placeholder": "Search turns...",
+    "error.cancelled": "Cancelled",
+    "error.unavailable": "Message unavailable",
+    "error.retry": "Retry",
+    "error.timeout": "Loading timed out",
+    "error.generic": "Could not load this turn",
+    "action.cancel": "Cancel jump"
+  },
+  "zh": {
+    "rail.title": "会话导航栏",
+    "command.toggle": "显示/隐藏会话导航栏",
+    "command.description": "显示或隐藏右侧的会话轮次导航栏",
+    "command.keywords": "导航栏 轮次 时间线 导航 缩略图",
+    "command.pin": "固定轮次面板",
+    "command.pin.description": "保持轮次面板展开",
+    "search.placeholder": "搜索对话...",
+    "error.cancelled": "已取消",
+    "error.unavailable": "消息不可用",
+    "error.retry": "重试",
+    "error.timeout": "加载超时",
+    "error.generic": "无法加载该轮次",
+    "action.cancel": "取消跳转"
+  }
+}
